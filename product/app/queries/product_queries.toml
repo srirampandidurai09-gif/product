@@ -1,0 +1,107 @@
+[product]
+
+create = """
+INSERT INTO products (
+    id,
+    name,
+    description,
+    price,
+    sku,
+    category_id,
+    subcategory_id,
+    images,
+    stock,
+    is_active,
+    is_deleted,
+    created_at,
+    updated_at
+)
+VALUES (
+    $1, $2, $3, $4, $5,
+    $6, $7, $8, $9,
+    $10, FALSE,
+    $11, $12
+)
+RETURNING *;
+"""
+
+
+get_all = """
+SELECT *
+FROM products
+WHERE is_deleted = FALSE
+AND is_active = TRUE
+ORDER BY created_at DESC;
+"""
+
+
+get_by_id = """
+SELECT *
+FROM products
+WHERE id = $1
+AND is_deleted = FALSE;
+"""
+
+
+search = """
+SELECT *
+FROM products
+WHERE is_deleted = FALSE
+AND is_active = TRUE
+AND (
+    name ILIKE '%' || $1 || '%'
+    OR description ILIKE '%' || $1 || '%'
+    OR sku ILIKE '%' || $1 || '%'
+)
+ORDER BY created_at DESC
+LIMIT $2 OFFSET $3;
+"""
+
+
+count_search = """
+SELECT COUNT(*) AS total
+FROM products
+WHERE is_deleted = FALSE
+AND (
+    name ILIKE '%' || $1 || '%'
+    OR description ILIKE '%' || $1 || '%'
+    OR sku ILIKE '%' || $1 || '%'
+);
+"""
+
+
+update = """
+UPDATE products
+SET {set_clause},
+    updated_at = NOW()
+WHERE id = $1
+AND is_deleted = FALSE
+RETURNING *;
+"""
+
+
+delete = """
+UPDATE products
+SET is_deleted = TRUE,
+    updated_at = NOW()
+WHERE id = $1
+RETURNING *;
+"""
+
+
+activate = """
+UPDATE products
+SET is_active = TRUE,
+    updated_at = NOW()
+WHERE id = $1
+RETURNING *;
+"""
+
+
+deactivate = """
+UPDATE products
+SET is_active = FALSE,
+    updated_at = NOW()
+WHERE id = $1
+RETURNING *;
+"""
